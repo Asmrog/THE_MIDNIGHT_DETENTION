@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#020205">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="The Midnight Detention - 3D First-Person Survival Horror Game.">
+  <title>The Midnight Detention</title>
+  
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Cairo:wght@700;900&family=Cinzel:wght@600;800;900&family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6.5.1 CDN (free icons only) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Three.js r128 Library for 3D WebGL Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- Ambient Audio Unlock & Controls Guide -->
+  <div id="start-overlay" class="overlay">
+    <div class="intro-box">
+      <div class="game-badge"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> SURVIVAL HORROR EXPERIENCE</div>
+      <h1 class="main-title" data-text="THE MIDNIGHT DETENTION">THE MIDNIGHT DETENTION</h1>
+      <p class="subtitle"><i class="fa-solid fa-headphones" aria-hidden="true"></i> Put on headphones for full binaural 3D audio immersion.</p>
+      
+      <div class="intro-controls-summary">
+        <div class="control-col">
+          <span class="ctrl-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span>
+          <span class="ctrl-desc">Desktop: Click to Lock Look &bull; WASD / ZQSD / Arrows to Walk &bull; E to Interact &bull; F for Flashlight</span>
+        </div>
+        <div class="control-col">
+          <span class="ctrl-icon"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i></span>
+          <span class="ctrl-desc">Mobile: Left D-Pad to Walk &bull; Swipe Right Screen to Look &bull; ACTION to Interact</span>
+        </div>
+      </div>
+
+      <div class="intro-buttons-row">
+        <button id="btn-begin" class="btn-horror btn-primary" aria-label="Wake up and start the game">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span class="btn-glitch" data-text="WAKE UP">WAKE UP</span>
+        </button>
+        <button id="btn-settings-start" class="btn-horror btn-secondary" aria-label="Open settings and credits">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i> SETTINGS
+        </button>
+      </div>
+      <div class="audio-notice"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> WebGL 3D & Procedural Audio initialize upon entering</div>
+      <div class="version-badge"><i class="fa-solid fa-code" aria-hidden="true"></i> v1.1.0 &bull; Built by Ibrahim Anwar</div>
+    </div>
+  </div>
+
+  <!-- Settings & Credits Modal Overlay -->
+  <div id="settings-overlay" class="overlay hidden">
+    <div class="settings-box glassmorphism">
+      <div class="settings-header">
+        <h2 class="settings-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> SETTINGS & CREDITS</h2>
+        <button id="btn-close-settings" class="btn-close-modal" aria-label="Close settings"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+
+      <!-- Tab bar: AUDIO | AI | CREDITS -->
+      <div class="settings-tabs" role="tablist" aria-label="Settings sections" data-active-tab="0">
+        <button type="button" id="tab-audio" class="settings-tab active" role="tab" aria-controls="panel-audio" aria-selected="true" data-settings-tab="0" aria-label="Audio settings">
+          <i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>AUDIO</span>
+        </button>
+        <button type="button" id="tab-ai" class="settings-tab" role="tab" aria-controls="panel-ai" aria-selected="false" data-settings-tab="1" aria-label="Specter AI settings">
+          <i class="fa-solid fa-ghost" aria-hidden="true"></i><span>AI</span>
+        </button>
+        <button type="button" id="tab-credits" class="settings-tab" role="tab" aria-controls="panel-credits" aria-selected="false" data-settings-tab="2" aria-label="Developer credits">
+          <i class="fa-solid fa-code" aria-hidden="true"></i><span>CREDITS</span>
+        </button>
+        <span class="tab-underline" aria-hidden="true"></span>
+      </div>
+
+      <div class="settings-panels">
+        <!-- AUDIO TAB -->
+        <div id="panel-audio" class="settings-section settings-panel" role="tabpanel" aria-labelledby="tab-audio">
+          <div class="section-title"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> AUDIO CONTROLS</div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Master Audio</span>
+              <span class="setting-desc">Enable or mute all procedural 3D sound effects &amp; ambient hum</span>
+            </div>
+            <label class="toggle-switch" aria-label="Toggle master audio">
+              <input type="checkbox" id="toggle-sound" checked aria-label="Master audio on/off">
+              <span class="toggle-slider" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Master Volume</span>
+              <span id="volume-value" class="setting-desc">85%</span>
+            </div>
+            <input type="range" id="volume-slider" min="0" max="100" value="85" class="range-slider" aria-label="Master volume">
+          </div>
+        </div>
+
+        <!-- AI TAB -->
+        <div id="panel-ai" class="settings-section settings-panel hidden" role="tabpanel" aria-labelledby="tab-ai">
+          <div class="section-title"><i class="fa-solid fa-ghost" aria-hidden="true"></i> SPECTER ENTITY</div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name"><i class="fa-solid fa-ghost" aria-hidden="true"></i> Specter Entity AI</span>
+              <span class="setting-desc">Enable enemy stalker &amp; jumpscares (Turn OFF for Safe Exploration)</span>
+            </div>
+            <label class="toggle-switch" aria-label="Toggle specter AI">
+              <input type="checkbox" id="toggle-ghost" checked aria-label="Specter entity AI on/off">
+              <span class="toggle-slider" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- CREDITS TAB -->
+        <div id="panel-credits" class="settings-section credits-section settings-panel hidden" role="tabpanel" aria-labelledby="tab-credits">
+          <div class="section-title"><i class="fa-solid fa-code" aria-hidden="true"></i> DEVELOPER CREDITS</div>
+          <div class="credit-badge"><i class="fa-solid fa-crown" aria-hidden="true"></i> LEAD DEVELOPER</div>
+          
+          <div class="credit-card">
+            <div class="credit-avatar"><i class="fa-solid fa-terminal" aria-hidden="true"></i></div>
+            <div class="credit-details">
+              <div class="developer-name"><span class="dev-name-shimmer">Ibrahim Anwar</span> <span class="ar-name">(ابراهيم أنور)</span></div>
+              <div class="developer-role"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Lead Game Developer &amp; 3D WebGL Architect</div>
+              <div class="developer-bio">Designed &amp; engineered all 3D Three.js school architecture, dynamic shadows, procedural Web Audio synthesizer, and cinematic endings.</div>
+            </div>
+          </div>
+
+          <div class="secret-hint">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <span>Secret Easter Egg: Inspect the wooden desk in the detention room to find the developer signature: <strong>Ibrahim Anwar - 2026</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-save-settings" class="btn-horror btn-full" aria-label="Resume the game">
+        <i class="fa-solid fa-play" aria-hidden="true"></i><span>RESUME GAME</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cinematic Opening Scene (3D camera sequence) -->
+  <div id="cinematic-overlay" class="overlay hidden">
+    <!-- Subtle letterbox + vignette appear after the initial fade-from-black. -->
+    <div class="cinematic-vignette" aria-hidden="true"></div>
+    <div class="cinematic-letterbox cinematic-letterbox-top" aria-hidden="true"></div>
+    <div class="cinematic-letterbox cinematic-letterbox-bottom" aria-hidden="true"></div>
+
+    <!-- Eyelids: snap shut at the start of Phase 5, then slide away -->
+    <div id="eyelid-top" class="eyelid" aria-hidden="true"></div>
+    <div id="eyelid-bottom" class="eyelid" aria-hidden="true"></div>
+
+    <!-- Desktop: click to skip. Touch: hold for 2 seconds to skip. -->
+    <button id="btn-skip-cinematic" class="skip-cinematic-btn" data-testid="skip-cinematic" aria-label="Skip cinematic intro">
+      <i class="fa-solid fa-forward" aria-hidden="true"></i>
+      <span class="skip-hold-label">SKIP INTRO</span>
+    </button>
+  </div>
+
+  <!-- Main 3D Game Container -->
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Center FPS Reticle / Crosshair -->
+    <div id="crosshair" class="crosshair" aria-hidden="true">
+      <div class="crosshair-dot"></div>
+    </div>
+
+    <!-- Mobile Touch Look Area (Captures swipe gestures on right half of screen) -->
+    <div id="touch-look-zone" class="touch-look-zone" aria-hidden="true"></div>
+
+    <!-- Post-Processing & Horror Atmosphere Overlays -->
+    <div id="vignette" class="vignette" aria-hidden="true"></div>
+    <div id="heartbeat-vignette" class="heartbeat-vignette" aria-hidden="true"></div>
+    <div id="noise-overlay" class="noise-overlay" aria-hidden="true"></div>
+    <div id="blood-overlay" class="blood-overlay" aria-hidden="true"></div>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <div class="hud-top-bar" role="status" aria-label="Game status">
+        <div class="hud-status-bar">
+          <!-- Objective -->
+          <div class="hud-card objective-card">
+            <div class="hud-label"><i class="fa-solid fa-compass" aria-hidden="true"></i> OBJECTIVE</div>
+            <div id="objective-text" class="objective-value">Search the 4 rooms &amp; collect the 4 keys</div>
+          </div>
+
+          <!-- Keys Inventory -->
+          <div class="hud-card keys-card">
+            <div class="hud-label"><i class="fa-solid fa-key" aria-hidden="true"></i> KEYS</div>
+            <div class="keys-display">
+              <i class="fa-solid fa-key key-icon" aria-hidden="true"></i>
+              <span id="key-count">0</span>
+              <span class="key-total">/ 4</span>
+            </div>
+            <div class="key-slots" aria-hidden="true">
+              <div id="slot-0" class="key-slot" title="Teacher's Room Key"></div>
+              <div id="slot-1" class="key-slot" title="Science Lab Key"></div>
+              <div id="slot-2" class="key-slot" title="Library Key"></div>
+              <div id="slot-3" class="key-slot" title="Principal's Golden Key"></div>
+            </div>
+          </div>
+
+          <!-- Heartbeat & Danger Indicator -->
+          <div class="hud-card heart-card">
+            <div class="hud-label"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> PULSE</div>
+            <div class="pulse-status">
+              <div id="pulse-dot" class="pulse-dot"></div>
+              <span id="bpm-display">68</span>
+              <span class="bpm-unit">BPM</span>
+            </div>
+            <div class="heart-bar-track" aria-hidden="true">
+              <div id="heart-bar-fill" class="heart-bar-fill"></div>
+            </div>
+          </div>
+
+          <!-- In-Game Settings Button (hint pulse until first opened) -->
+          <button id="btn-hud-settings" class="hud-settings-btn settings-hint" title="Settings &amp; Credits" aria-label="Open settings and credits">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Dynamic Action Prompt / Interaction Hint -->
+      <div id="interaction-prompt" class="interaction-prompt hidden" aria-live="polite">
+        <div class="prompt-inner">
+          <span class="prompt-key" aria-hidden="true">[ E ]</span>
+          <i id="prompt-icon" class="fa-solid fa-key prompt-icon" aria-hidden="true"></i>
+          <span id="prompt-label" class="prompt-label">Interact</span>
+        </div>
+      </div>
+
+      <!-- Quick Message Banner -->
+      <div id="alert-banner" class="alert-banner hidden" role="status" aria-live="polite">
+        <i id="alert-icon" class="fa-solid fa-triangle-exclamation alert-icon" aria-hidden="true"></i>
+        <span id="alert-text"></span>
+      </div>
+
+      <!-- Pointer Lock Instruction Hint (Desktop) -->
+      <div id="pointer-lock-hint" class="pointer-lock-hint hidden">
+        <i class="fa-solid fa-computer-mouse" aria-hidden="true"></i> Click screen to lock cursor (ESC for settings)
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="mobile-controls" class="mobile-controls">
+        <div class="dpad-cluster">
+          <div class="dpad-row">
+            <button id="dpad-up" class="dpad-btn dpad-up" aria-label="Move forward">
+              <i class="fa-solid fa-chevron-up" aria-hidden="true"></i><span class="dpad-label">W</span>
+            </button>
+          </div>
+          <div class="dpad-row middle-row">
+            <button id="dpad-left" class="dpad-btn dpad-left" aria-label="Strafe left">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span class="dpad-label">A</span>
+            </button>
+            <div class="dpad-center" aria-hidden="true"><i class="fa-solid fa-circle-dot"></i></div>
+            <button id="dpad-right" class="dpad-btn dpad-right" aria-label="Strafe right">
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span class="dpad-label">D</span>
+            </button>
+          </div>
+          <div class="dpad-row">
+            <button id="dpad-down" class="dpad-btn dpad-down" aria-label="Move backward">
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i><span class="dpad-label">S</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mobile-action-cluster">
+          <button id="btn-mobile-interact" class="mobile-action-btn" aria-label="Interact">
+            <i class="fa-solid fa-hand" aria-hidden="true"></i>
+            <span>ACTION</span>
+          </button>
+          <button id="btn-mobile-flashlight" class="mobile-action-btn" aria-label="Toggle flashlight">
+            <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+            <span>LIGHT</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jumpscare Shock Scene -->
+  <div id="jumpscare-overlay" class="overlay hidden">
+    <div class="jumpscare-face" aria-hidden="true">
+      <div class="specter-eyes"></div>
+      <div class="specter-maw"></div>
+    </div>
+    <div class="glitch-slashes" aria-hidden="true"></div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="ending-box gameover-box">
+      <div class="skull-icon" aria-hidden="true"><i class="fa-solid fa-skull"></i></div>
+      <h2 class="ending-title gameover-title" data-text="THE DOORS ARE LOCKED FOREVER">THE DOORS ARE LOCKED FOREVER</h2>
+      <p class="ending-quote">"The darkness inside the detention halls swallowed another forgotten soul..."</p>
+      
+      <div class="stats-card">
+        <div class="stat-row">
+          <span><i class="fa-solid fa-key" aria-hidden="true"></i> Keys Recovered:</span>
+          <span id="final-keys" class="stat-val">0 / 4</span>
+        </div>
+        <div class="stat-row">
+          <span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Survival Duration:</span>
+          <span id="final-survival-time" class="stat-val">00:00</span>
+        </div>
+      </div>
+
+      <div class="ending-buttons-row">
+        <button id="btn-restart" class="btn-horror btn-retry" aria-label="Try again">
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> TRY AGAIN
+        </button>
+        <button id="btn-gameover-settings" class="btn-horror btn-secondary" aria-label="Open settings and credits">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i> SETTINGS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legendary Dacia Duster 2019 Win / Escape Screen -->
+  <div id="win-overlay" class="overlay hidden">
+    <div class="sunlight-flare" aria-hidden="true"></div>
+    <div class="ending-box win-box dacia-win-box">
+      <div class="dawn-badge"><span class="dacia-icon" aria-hidden="true"><i class="fa-solid fa-car-side"></i></span> THE LEGENDARY ESCAPE &bull; DACIA DUSTER 2019</div>
+      
+      <!-- Iconic Moroccan Darija Quote -->
+      <div class="dacia-darija-quote">
+        "فهد البلاد السعيدة كاينين شي ناس فيهم غير الحضية تتبدا سميتهم بحرف جيم"
+      </div>
+
+      <h2 class="ending-title win-title">YOU ESCAPED IN THE DUSTER!</h2>
+      <p class="win-quote">The heavy iron school gates swing wide open! You sprint across the courtyard to your waiting <strong>Dacia Duster 2019</strong>, turn the key, ignite the engine, and speed away into the morning dawn!</p>
+      
+      <!-- Specter Rearview Mirror Twist -->
+      <div class="rearview-mirror-easteregg">
+        <div class="mirror-icon" aria-hidden="true"><i class="fa-solid fa-eye"></i></div>
+        <div class="mirror-text">In the car's rearview mirror, the Specter stands in the rising mist, waving with a faint, chilling smile...</div>
+      </div>
+
+      <div class="stats-card win-stats">
+        <div class="stat-row">
+          <span><i class="fa-solid fa-car-side" aria-hidden="true"></i> Getaway Vehicle:</span>
+          <span class="stat-val win-val">Dacia Duster (2019 Edition) <i class="fa-solid fa-check-double" aria-hidden="true"></i></span>
+        </div>
+        <div class="stat-row">
+          <span><i class="fa-solid fa-key" aria-hidden="true"></i> All 4 School Keys:</span>
+          <span class="stat-val win-val">Recovered (100%)</span>
+        </div>
+        <div class="stat-row">
+          <span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Survival Time:</span>
+          <span id="win-survival-time" class="stat-val win-val">00:00</span>
+        </div>
+        <div class="stat-row">
+          <span><i class="fa-solid fa-code" aria-hidden="true"></i> Lead Developer:</span>
+          <span class="stat-val win-val">Ibrahim Anwar (ابراهيم أنور) - 2026</span>
+        </div>
+      </div>
+
+      <div class="ending-buttons-row">
+        <button id="btn-play-again" class="btn-horror btn-dawn" aria-label="Play again">
+          <i class="fa-solid fa-play" aria-hidden="true"></i> PLAY AGAIN
+        </button>
+        <button id="btn-win-settings" class="btn-horror btn-secondary" aria-label="View credits">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i> CREDITS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
