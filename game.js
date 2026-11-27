@@ -4,9 +4,9 @@
  * Dynamic SpotLight Flashlight with Shadows & Proximity Color Shifts,
  * 3D Specter Entity AI (Debug Exploration Mode Toggleable),
  * 3D Dacia Duster 2019 Getaway Vehicle & Cinematic Dawn Ending,
- * Secret Easter Egg Desk ("ابراهيم أنور"), Glassmorphism Settings & Credits Modal.
+ * Secret Easter Egg Desk , Glassmorphism Settings & Credits Modal.
  * 
- * Lead Developer: ابراهيم أنور (Ibrahim Anouer) - 2026
+ * Lead Developer:(Ibrahim Anouer) - 2026
  * 
  * FEATURES:
  * - Advanced Heartbeat System (4 danger levels: Safe → Alert → Danger → Critical)
